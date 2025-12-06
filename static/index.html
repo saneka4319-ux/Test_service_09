@@ -1,0 +1,422 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Test_service_09 — Сервис тестов</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --secondary: #8b5cf6;
+      --light: #ffffff;
+      --dark: #1e293b;
+      --text: #334155;
+      --gray: #94a3b8;
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #dbeafe 100%);
+      min-height: 100vh;
+      position: relative;
+      color: var(--text);
+      line-height: 1.6;
+    }
+    body::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, transparent 20%, #dbeafe 100%);
+      z-index: -1;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .header h1 {
+      font-size: 2.6rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 12px;
+    }
+    .user-info {
+      background: rgba(99, 102, 241, 0.1);
+      color: var(--primary);
+      padding: 10px 20px;
+      border-radius: 50px;
+      display: inline-block;
+      font-weight: 600;
+      margin-top: 12px;
+      font-size: 1.05rem;
+    }
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 20px;
+      padding: 32px;
+      margin-bottom: 32px;
+      box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.08);
+      transition: var(--transition);
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.12);
+    }
+    .card h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      color: var(--dark);
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .input-group input,
+    .input-group textarea {
+      width: 100%;
+      padding: 16px 20px;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      font-size: 1.05rem;
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--dark);
+      transition: var(--transition);
+    }
+    .input-group input:focus,
+    .input-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: white;
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25);
+    }
+    .button-row {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      flex: 1;
+      min-width: 180px;
+      padding: 16px 28px;
+      border: none;
+      border-radius: 16px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 56px;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+    }
+    .btn.primary {
+      background: var(--primary);
+      color: white;
+    }
+    .btn.primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+    }
+    .btn.secondary {
+      background: white;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+    .btn.secondary:hover {
+      background: rgba(99, 102, 241, 0.08);
+      transform: translateY(-4px) scale(1.02);
+    }
+    .btn.danger {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 2px solid #fecaca;
+    }
+    .btn.danger:hover {
+      background: #fecaca;
+      transform: translateY(-4px);
+    }
+    .btn.full {
+      width: 100%;
+      justify-content: center;
+    }
+    #message {
+      padding: 16px 20px;
+      border-radius: 16px;
+      margin-top: 20px;
+      font-weight: 600;
+      display: none;
+      text-align: center;
+    }
+    #message.show {
+      display: block;
+    }
+    .msg-success {
+      background: rgba(16, 185, 129, 0.15);
+      color: #0d9488;
+      border: 1px solid #2dd4bf;
+    }
+    .msg-error {
+      background: rgba(239, 68, 68, 0.15);
+      color: #b91c1c;
+      border: 1px solid #f87171;
+    }
+    .quizzes-list .quiz-item {
+      background: rgba(255, 255, 255, 0.6);
+      padding: 20px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      border-left: 5px solid var(--primary);
+    }
+    .quiz-title {
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      color: var(--dark);
+    }
+    .quiz-desc {
+      color: var(--gray);
+      font-size: 1.02rem;
+    }
+    .empty {
+      text-align: center;
+      color: var(--gray);
+      font-style: italic;
+      padding: 24px 0;
+      font-size: 1.05rem;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 40px;
+      color: var(--gray);
+      font-size: 1rem;
+    }
+    @media (max-width: 650px) {
+      .button-row {
+        flex-direction: column;
+      }
+      .btn {
+        width: 100%;
+      }
+      .header h1 {
+        font-size: 2.2rem;
+      }
+      .card {
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>🧠 Test_service_09</h1>
+      <p>Создавайте и проходите тесты с удовольствием</p>
+      <div id="user-info" class="user-info hidden"></div>
+    </header>
+
+    <main>
+      <section id="auth-section" class="card">
+        <h2>Ваш аккаунт</h2>
+        <div class="input-group">
+          <input type="text" id="username" placeholder="Имя пользователя" autocomplete="username" />
+          <input type="password" id="password" placeholder="Пароль" autocomplete="current-password" />
+        </div>
+        <div class="button-row">
+          <button class="btn primary" onclick="register()">👤 Зарегистрироваться</button>
+          <button class="btn secondary" onclick="login()">🔑 Войти</button>
+        </div>
+        <div id="message"></div>
+      </section>
+
+      <section id="app-section" class="hidden">
+        <div class="card">
+          <h2>Новый тест</h2>
+          <div class="input-group">
+            <input type="text" id="quiz-title" placeholder="Название теста" />
+            <textarea id="quiz-desc" rows="2" placeholder="Описание (необязательно)"></textarea>
+          </div>
+          <button class="btn primary full" onclick="createQuiz()">✨ Создать тест</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+            <h2>Мои тесты</h2>
+            <!-- ✅ Вот она — кнопка "Обновить" -->
+            <button class="btn secondary" onclick="loadQuizzes()">🔄 Обновить</button>
+          </div>
+          <div id="quizzes-list">
+            <p class="empty">Загрузка...</p>
+          </div>
+          <button class="btn danger" onclick="logout()" style="margin-top: 20px;">🚪 Выйти</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>© 2025 • Курсовая работа по Python</p>
+    </footer>
+  </div>
+
+  <script>
+    let token = localStorage.getItem('token');
+    let currentUsername = localStorage.getItem('username');
+    const API_BASE = window.location.origin;
+
+    function init() {
+      if (!token || !currentUsername) {
+        token = null;
+        currentUsername = null;
+        localStorage.removeItem('token');
+        localStorage.removeItem('username');
+      }
+      updateUI();
+      if (token && currentUsername) {
+        loadQuizzes();
+      }
+    }
+
+    function showMessage(text, isError = false) {
+      const el = document.getElementById('message');
+      el.textContent = text;
+      el.className = isError ? 'msg-error' : 'msg-success';
+      el.classList.add('show');
+    }
+
+    async function apiCall(url, options = {}) {
+      const res = await fetch(API_BASE + url, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+        }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || 'Произошла ошибка');
+      return data;
+    }
+
+    function updateUI() {
+      const userInfo = document.getElementById('user-info');
+      const authSection = document.getElementById('auth-section');
+      const appSection = document.getElementById('app-section');
+
+      if (token && currentUsername) {
+        userInfo.textContent = `Вы вошли как: ${currentUsername}`;
+        userInfo.classList.remove('hidden');
+        authSection.classList.add('hidden');
+        appSection.classList.remove('hidden');
+      } else {
+        userInfo.classList.add('hidden');
+        authSection.classList.remove('hidden');
+        appSection.classList.add('hidden');
+      }
+    }
+
+    async function register() {
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value;
+      if (!u || !p) return showMessage('Заполните все поля', true);
+      try {
+        await apiCall('/auth/register', { method: 'POST', body: JSON.stringify({ username: u, password: p }) });
+        showMessage('✅ Регистрация успешна! Теперь войдите.');
+      } catch (e) { showMessage('❌ ' + e.message, true); }
+    }
+
+    async function login() {
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value;
+      if (!u || !p) return showMessage('Заполните все поля', true);
+      try {
+        const data = await apiCall('/auth/login', { method: 'POST', body: JSON.stringify({ username: u, password: p }) });
+        token = data.access_token;
+        currentUsername = u;
+        localStorage.setItem('token', token);
+        localStorage.setItem('username', currentUsername);
+        showMessage('✅ Добро пожаловать!');
+        updateUI();
+        loadQuizzes();
+      } catch (e) { showMessage('❌ ' + e.message, true); }
+    }
+
+    function logout() {
+      token = null;
+      currentUsername = null;
+      localStorage.removeItem('token');
+      localStorage.removeItem('username');
+      updateUI();
+      document.getElementById('quizzes-list').innerHTML = '<p class="empty">Пока нет созданных тестов</p>';
+      showMessage('👋 Вы вышли из аккаунта');
+    }
+
+    async function createQuiz() {
+      const title = document.getElementById('quiz-title').value.trim();
+      const desc = document.getElementById('quiz-desc').value.trim();
+      if (!title) return showMessage('Укажите название теста', true);
+      try {
+        await apiCall('/quizzes/', { method: 'POST', body: JSON.stringify({ title, description: desc || '' }) });
+        showMessage('✅ Тест успешно создан!');
+        document.getElementById('quiz-title').value = '';
+        document.getElementById('quiz-desc').value = '';
+        loadQuizzes(); // ✅ Автообновление после создания
+      } catch (e) { showMessage('❌ ' + e.message, true); }
+    }
+
+    async function loadQuizzes() {
+      const list = document.getElementById('quizzes-list');
+      if (!token) {
+        list.innerHTML = '<p class="empty">Требуется вход</p>';
+        return;
+      }
+
+      try {
+        const quizzes = await apiCall('/quizzes/');
+        if (quizzes.length === 0) {
+          list.innerHTML = '<p class="empty">Пока нет созданных тестов</p>';
+        } else {
+          list.innerHTML = quizzes.map(q => `
+            <div class="quiz-item">
+              <div class="quiz-title">${q.title}</div>
+              <div class="quiz-desc">${q.description || 'Без описания'}</div>
+            </div>
+          `).join('');
+        }
+      } catch (e) {
+        console.error("Ошибка загрузки:", e);
+        if (e.message.includes("401")) {
+          logout();
+          showMessage('❌ Сессия истекла. Войдите снова.', true);
+        } else {
+          list.innerHTML = '<p class="empty">Ошибка загрузки</p>';
+          showMessage('❌ ' + e.message, true);
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
